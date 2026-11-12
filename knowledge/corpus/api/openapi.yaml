@@ -1,0 +1,30 @@
+openapi: 3.0.3
+info:
+  title: Core Service API
+  version: 1.0.0
+paths:
+  /auth/login:
+    post:
+      summary: User login
+      responses:
+        '200': { description: Authenticated token }
+  /auth/register:
+    post:
+      summary: Register user
+      responses:
+        '201': { description: User created }
+  /payments/charge:
+    post:
+      summary: Charge payment
+      responses:
+        '200': { description: Payment processed }
+  /payments/{id}:
+    get:
+      summary: Get payment status
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200': { description: Payment details }

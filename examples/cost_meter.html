@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cost Meter</title>
+<style>
+:root {
+  --bg: #f5f5f5; --card: #fff; --text: #111; --sub: #555;
+  --border: #ddd; --ok: #22a722; --warn: #e07c00; --err: #c0392b;
+  --gauge-bg: #ddd; --badge-bg: #fff3cd; --badge-fg: #856404;
+  --alert-bg: #fdecea; --alert-fg: #7f1d1d;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #1a1a1a; --card: #242424; --text: #eee; --sub: #aaa;
+    --border: #444; --gauge-bg: #333;
+    --badge-bg: #3a2f00; --badge-fg: #ffd369;
+    --alert-bg: #3b1a1a; --alert-fg: #f28b82;
+  }
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: system-ui, sans-serif; background: var(--bg); color: var(--text); padding: 1.5rem; }
+h1 { font-size: 1.1rem; margin-bottom: 1rem; color: var(--sub); letter-spacing: .05em; text-transform: uppercase; }
+.card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 1.2rem 1.5rem; margin-bottom: 1rem; }
+.row { display: flex; gap: 2rem; flex-wrap: wrap; align-items: flex-end; }
+.metric { display: flex; flex-direction: column; }
+.metric .label { font-size: .75rem; color: var(--sub); margin-bottom: .2rem; text-transform: uppercase; }
+.metric .value { font-size: 2.4rem; font-weight: 700; line-height: 1; }
+.metric .value.saved { color: var(--ok); }
+.metric .value.small { font-size: 1.2rem; }
+.gauge-wrap { margin: .8rem 0 .2rem; }
+.gauge-track { height: 12px; border-radius: 6px; background: var(--gauge-bg); overflow: hidden; }
+.gauge-fill { height: 100%; border-radius: 6px; transition: width .6s ease, background .4s; }
+.gauge-fill.ok   { background: var(--ok); }
+.gauge-fill.warn { background: var(--warn); }
+.gauge-fill.exceeded { background: var(--err); }
+.gauge-label { font-size: .75rem; color: var(--sub); margin-top: .3rem; }
+table { width: 100%; border-collapse: collapse; font-size: .875rem; }
+th { text-align: left; padding: .4rem .6rem; color: var(--sub); font-weight: 600; border-bottom: 1px solid var(--border); }
+td { padding: .4rem .6rem; border-bottom: 1px solid var(--border); }
+tr:last-child td { border-bottom: none; }
+.badge { display: inline-block; background: var(--badge-bg); color: var(--badge-fg);
+  font-size: .78rem; padding: .2rem .6rem; border-radius: 4px; margin-top: .5rem; }
+.alerts { margin-top: .5rem; }
+.alert-item { background: var(--alert-bg); color: var(--alert-fg);
+  font-size: .82rem; padding: .3rem .6rem; border-radius: 4px; margin-bottom: .3rem; }
+#status { font-size: .82rem; padding: .3rem .7rem; border-radius: 4px; display: inline-block; margin-bottom: .8rem; }
+#status.ok   { background: #d4edda; color: #155724; }
+#status.warn { background: #fff3cd; color: #856404; }
+#status.err  { background: #fdecea; color: var(--err); }
+@media (prefers-color-scheme: dark) {
+  #status.ok  { background: #1a3326; color: #6fcf97; }
+  #status.warn{ background: #3a2f00; color: #ffd369; }
+  #status.err { background: #3b1a1a; color: #f28b82; }
+}
+</style>
+</head>
+<body>
+<h1>💰 Cost Meter</h1>
+<div id="status" class="warn">connecting…</div>
+
+<div class="card">
+  <div class="row">
+    <div class="metric">
+      <span class="label">Total Cost</span>
+      <span class="value" id="total">$-.----</span>
+    </div>
+    <div class="metric">
+      <span class="label">Baseline (all-large)</span>
+      <span class="value small" id="baseline">$-</span>
+    </div>
+    <div class="metric">
+      <span class="label">Saved</span>
+      <span class="value saved" id="saved">-%</span>
+    </div>
+  </div>
+  <div class="gauge-wrap">
+    <div class="gauge-track"><div class="gauge-fill ok" id="gauge" style="width:0%"></div></div>
+    <div class="gauge-label" id="gauge-label">Budget: —</div>
+  </div>
+  <span class="badge" id="price-badge" style="display:none">⚠ pricing not verified</span>
+</div>
+
+<div class="card">
+  <div class="alerts" id="alerts"></div>
+  <table>
+    <thead><tr><th>Node</th><th>Model</th><th>Calls</th><th>Tokens In</th><th>Tokens Out</th><th>Cost</th></tr></thead>
+    <tbody id="tbl"></tbody>
+  </table>
+</div>
+
+<script>
+(function () {
+  var params = new URLSearchParams(location.search);
+  var baseUrl = params.get('url') || 'http://localhost:8000';
+  var sessionId = params.get('session_id') || '';
+  var isDemo = params.get('demo') === '1';
+
+  function esc(v) { return String(v); }
+  function fmt(n) { return '$' + Number(n).toFixed(4); }
+  function fmtSmall(n) { return '$' + Number(n).toFixed(4); }
+
+  function render(d) {
+    document.getElementById('total').textContent = fmt(d.total_usd);
+    document.getElementById('baseline').textContent = fmtSmall(d.baseline_all_large_usd);
+    document.getElementById('saved').textContent = Number(d.saved_pct).toFixed(1) + '%';
+
+    var pct = Math.min(100, Math.max(0, d.saved_pct || 0));
+    var gaugePct = Math.min(100, (d.total_usd / (d.baseline_all_large_usd || 1)) * 100);
+    var g = document.getElementById('gauge');
+    g.style.width = gaugePct + '%';
+    g.className = 'gauge-fill ' + (d.budget_state || 'ok');
+    document.getElementById('gauge-label').textContent =
+      'Budget: ' + esc(d.budget_state || 'ok') + ' (' + gaugePct.toFixed(0) + '% of baseline)';
+
+    var badge = document.getElementById('price-badge');
+    badge.style.display = d.pricing_verified === false ? '' : 'none';
+
+    var alertsEl = document.getElementById('alerts');
+    while (alertsEl.firstChild) alertsEl.removeChild(alertsEl.firstChild);
+    var alerts = (d.alerts || []);
+    alerts.forEach(function (a) {
+      var el = document.createElement('div');
+      el.className = 'alert-item';
+      el.textContent = esc(a);
+      alertsEl.appendChild(el);
+    });
+
+    var tbody = document.getElementById('tbl');
+    while (tbody.firstChild) tbody.removeChild(tbody.firstChild);
+    (d.by_node || []).forEach(function (row) {
+      var tr = document.createElement('tr');
+      ['node','model','calls','tokens_in','tokens_out','usd'].forEach(function (k, i) {
+        var td = document.createElement('td');
+        td.textContent = i === 5 ? fmt(row[k]) : esc(row[k]);
+        tr.appendChild(td);
+      });
+      tbody.appendChild(tr);
+    });
+  }
+
+  function setStatus(text, cls) {
+    var el = document.getElementById('status');
+    el.textContent = text;
+    el.className = cls;
+  }
+
+  if (isDemo) {
+    setStatus('demo mode', 'ok');
+    var tick = 0;
+    function demoTick() {
+      tick++;
+      var total = 0.001 * tick;
+      var baseline = 0.003 * tick;
+      render({
+        total_usd: total, baseline_all_large_usd: baseline,
+        saved_pct: ((baseline - total) / baseline * 100),
+        budget_state: tick < 5 ? 'ok' : tick < 10 ? 'warn' : 'exceeded',
+        pricing_verified: tick % 3 !== 0,
+        alerts: tick > 7 ? ['Cost approaching budget limit'] : [],
+        by_node: [
+          { node: 'developer', model: 'claude-haiku', calls: tick, tokens_in: 400 * tick, tokens_out: 200 * tick, usd: 0.0004 * tick },
+          { node: 'reviewer', model: 'gpt-4o-mini', calls: Math.ceil(tick / 2), tokens_in: 300 * tick, tokens_out: 150 * tick, usd: 0.0003 * tick }
+        ]
+      });
+    }
+    demoTick();
+    setInterval(demoTick, 2000);
+    return;
+  }
+
+  var sseOk = false;
+  var pollTimer = null;
+
+  function startPolling() {
+    if (pollTimer) return;
+    setStatus('reconnecting…', 'warn');
+    pollTimer = setInterval(function () {
+      var url = baseUrl + '/metrics/cost' + (sessionId ? '?session_id=' + encodeURIComponent(sessionId) : '');
+      fetch(url).then(function (r) { return r.json(); }).then(function (d) {
+        setStatus('polling', 'warn');
+        render(d);
+      }).catch(function () { setStatus('connection error', 'err'); });
+    }, 2000);
+  }
+
+  function connect() {
+    var sseUrl = baseUrl + '/metrics/stream' + (sessionId ? '?session_id=' + encodeURIComponent(sessionId) : '');
+    var es;
+    try { es = new EventSource(sseUrl); } catch (e) { startPolling(); return; }
+
+    var failTimer = setTimeout(function () {
+      if (!sseOk) { es.close(); startPolling(); }
+    }, 4000);
+
+    es.onopen = function () { sseOk = true; clearTimeout(failTimer); setStatus('live', 'ok'); };
+    es.onmessage = function (e) {
+      try { render(JSON.parse(e.data)); } catch (_) {}
+    };
+    es.onerror = function () {
+      sseOk = false; setStatus('reconnecting…', 'warn');
+      es.close(); clearTimeout(failTimer);
+      if (!pollTimer) setTimeout(function () { connect(); }, 3000);
+    };
+  }
+
+  connect();
+})();
+</script>
+</body>
+</html>

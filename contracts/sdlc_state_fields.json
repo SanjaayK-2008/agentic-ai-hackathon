@@ -1,0 +1,23 @@
+{
+  "reads": {
+    "session_id": "str",
+    "ticket_id": "str",
+    "current_task": {
+      "type": "dict",
+      "fields": {
+        "title": "str",
+        "description": "str",
+        "target_files": "list[str]"
+      }
+    },
+    "retry_count": "int",
+    "compiler_error_trace": "Optional[str]"
+  },
+  "returns": {
+    "context": "str",
+    "files": "list[str]",
+    "model": "str",
+    "p_hard": "float",
+    "budget_state": "dict"
+  }
+}

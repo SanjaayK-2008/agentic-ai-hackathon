@@ -1,0 +1,122 @@
+[
+  {
+    "id": "ui-1",
+    "task": "Add a loading spinner state to PrimaryButton while preserving disabled behavior",
+    "gold_files": ["ui/PrimaryButton.tsx"],
+    "category": "ui"
+  },
+  {
+    "id": "ui-2",
+    "task": "Implement confirmation modal dialog with confirm and cancel action handlers",
+    "gold_files": ["ui/Modal.tsx"],
+    "category": "ui"
+  },
+  {
+    "id": "ui-3",
+    "task": "Add inline validation error text and aria-invalid to TextInput component",
+    "gold_files": ["ui/TextInput.tsx"],
+    "category": "ui"
+  },
+  {
+    "id": "ui-4",
+    "task": "Create a container Card with rounded borders, shadow and header title",
+    "gold_files": ["ui/Card.tsx"],
+    "category": "ui"
+  },
+  {
+    "id": "ui-5",
+    "task": "Display auto-dismissing notification toasts for success and error status",
+    "gold_files": ["ui/Toast.tsx"],
+    "category": "ui"
+  },
+  {
+    "id": "style-1",
+    "task": "Update color tokens for primary brand palette, surfaces, and danger states",
+    "gold_files": ["style/tokens.ts"],
+    "category": "style"
+  },
+  {
+    "id": "style-2",
+    "task": "Configure spacing scale tokens for padding and layout margins",
+    "gold_files": ["style/tokens.ts"],
+    "category": "style"
+  },
+  {
+    "id": "style-3",
+    "task": "Review accessibility guidelines and aria roles for interactive UI dialogs",
+    "gold_files": ["style/STYLE_GUIDE.md"],
+    "category": "style"
+  },
+  {
+    "id": "style-4",
+    "task": "Align button styles and radii tokens with corporate design system specs",
+    "gold_files": ["style/tokens.ts", "style/STYLE_GUIDE.md"],
+    "category": "style"
+  },
+  {
+    "id": "style-5",
+    "task": "Audit form input styling and focus ring specifications in design guide",
+    "gold_files": ["style/STYLE_GUIDE.md"],
+    "category": "style"
+  },
+  {
+    "id": "api-1",
+    "task": "Define OpenAPI schema for user authentication endpoints POST /auth/login and register",
+    "gold_files": ["api/openapi.yaml"],
+    "category": "api"
+  },
+  {
+    "id": "api-2",
+    "task": "Add OpenAPI contract definition for POST /payments/charge endpoint",
+    "gold_files": ["api/openapi.yaml"],
+    "category": "api"
+  },
+  {
+    "id": "api-3",
+    "task": "Implement user login credential check and JWT token generation in AuthService",
+    "gold_files": ["backend/auth.service.ts"],
+    "category": "api"
+  },
+  {
+    "id": "api-4",
+    "task": "Implement credit card charge processing and record insertion in PaymentsService",
+    "gold_files": ["backend/payments.service.ts"],
+    "category": "api"
+  },
+  {
+    "id": "api-5",
+    "task": "Define custom application error classes for 401 Unauthorized and 402 PaymentError",
+    "gold_files": ["backend/errors.ts"],
+    "category": "api"
+  },
+  {
+    "id": "api-6",
+    "task": "Execute parameterized SQL queries for UserRecord and PaymentRecord database operations",
+    "gold_files": ["backend/db.ts"],
+    "category": "api"
+  },
+  {
+    "id": "cross-1",
+    "task": "Add a refund endpoint that shows a toast on failure",
+    "gold_files": ["backend/payments.service.ts", "ui/Toast.tsx"],
+    "category": "cross-cutting"
+  },
+  {
+    "id": "cross-2",
+    "task": "Trigger a payment charge from PrimaryButton click and handle PaymentError exceptions",
+    "gold_files": ["ui/PrimaryButton.tsx", "backend/payments.service.ts", "backend/errors.ts"],
+    "category": "cross-cutting"
+  },
+  {
+    "id": "cross-3",
+    "task": "Connect user login submission form to POST /auth/login endpoint and update auth state",
+    "gold_files": ["api/openapi.yaml", "backend/auth.service.ts"],
+    "category": "cross-cutting"
+  },
+  {
+    "id": "cross-4",
+    "task": "Style Card and Modal components using design tokens for surface background and padding",
+    "gold_files": ["ui/Card.tsx", "ui/Modal.tsx", "style/tokens.ts"],
+    "category": "cross-cutting"
+  }
+]

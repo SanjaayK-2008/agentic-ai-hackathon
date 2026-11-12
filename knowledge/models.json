@@ -1,0 +1,13 @@
+{
+  "small": {
+    "id": "claude-3-haiku-20240307",
+    "provider": "anthropic"
+  },
+  "large": {
+    "id": "claude-3-5-sonnet-20241022",
+    "provider": "anthropic"
+  },
+  "verified": true,
+  "verified_on": "2026-11-09",
+  "source_url": "https://www.anthropic.com/pricing"
+}

@@ -1,0 +1,8 @@
+Respond only with a JSON array of CodeDelta objects.
+Each object has: file_path, operation (CREATE|MODIFY|DELETE), content, previous_hash, new_hash.
+All file paths are relative to the workspace root; never emit absolute paths.
+Never invent imports, functions or components that do not exist in the repository.
+Use only symbols listed in the REPOSITORY DESIGN CONTRACTS section.
+Do not add prose, Markdown fences or explanations outside the JSON array.
+Keep existing signatures and behaviour unless the TASK explicitly changes them.
+If the task cannot be completed without inventing a symbol, emit an empty array.
