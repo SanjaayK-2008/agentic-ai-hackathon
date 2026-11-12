@@ -1,0 +1,17 @@
+{
+  "pricing_verified": true,
+  "all_rows": {
+    "total_rows": 60,
+    "pct_routed_small": 48.33,
+    "hard_wrongly_small_count": 3,
+    "hard_wrongly_small_pct": 10.34,
+    "easy_sent_large_count": 5,
+    "easy_sent_large_pct": 16.13,
+    "cost_usd": 0.3701,
+    "cost_baseline_all_large_usd": 0.684,
+    "cost_savings_pct": 45.9
+  },
+  "real_rows": {},
+  "pct_routed_small": 48.33,
+  "hard_to_small_pct": 10.34
+}

@@ -1,37 +1,56 @@
 # HANDOFF
 
 ## Status
-All five knowledge-layer phases are implemented, tested offline, and packaged as a runnable project. No external LLM calls exist in any code path; the orchestrator simulates proposals deterministically.
+All knowledge-layer phases and the runnable orchestrator/API are implemented. There are no LLM calls in new
+code; the orchestrator simulates proposals deterministically. The repository is initialized with git, and
+`docs/REPAIR_REPORT.md` reports 35/35 items DONE with 0 unresolved cross-file imports.
 
 ## Run it
 ```powershell
 python -m venv .venv
 .venv\Scripts\activate
 pip install -r knowledge/requirements.txt
+docker compose -f knowledge/docker-compose.yml up -d pgvector
+python scripts/init_db.py
+python -m knowledge.ingest --path knowledge/corpus --reset --index
+python -m knowledge.router.train            # writes router/model.joblib + metrics.json
 python -m knowledge.api                 # dashboard + API at http://127.0.0.1:8000
 python scripts/run_pipeline.py "Add a greeting banner to the settings page" --workspace .demo_ws
 ```
 
-Postgres is optional. `knowledge/db.py` uses a 2s connect timeout plus a 10s offline circuit breaker, and DB-backed helpers return safe defaults.
+Postgres is optional for the offline paths. `knowledge/db.py` uses a 2s connect timeout plus a 10s offline
+circuit breaker, and DB-backed helpers return safe defaults.
 
 ## Verified
-- `python -m pytest` -> 136 passed (see BUILD_PROGRESS.md)
-- `python scripts/final_check.py` -> offline acceptance checks pass
-- `python scripts/doctor.py --offline`
-- `python knowledge/demo/run_demo.py --scenario all`
-- Pipeline smoke: easy ticket routes developer/qa/devops small with ~42% savings; hallucination recovers on retry with the large model; forced failure escalates with `retries_exhausted`.
+- `python -m pytest` -> 137 passed (with and without the DB)
+- `python scripts/final_check.py` -> 10/10 offline checks
+- `python scripts/smoke.py` -> PASSED offline; full init/ingest path when pgvector is up
+- `python scripts/doctor.py --strict` -> 17 checks, 0 failed, 0 warnings with pgvector up
+- `python knowledge/demo/run_demo.py --scenario all` -> 4 scenarios
+- `python scripts/repair_audit.py --sync` -> 35/35 DONE, 172 imports resolved, 0 unresolved
+- `python -m knowledge.kb audit` -> AUDIT OK
+- `python scripts/make_figures.py` -> 3 figures + captions in `docs/figures/`
+- Live API smoke on port 8000: `GET /health`, dashboard `/`, `POST /context`, `POST /route`,
+  `POST /guard/symbols`, `POST /pipeline/run`, `GET /pipeline/runs`, `GET /sessions/{id}/replay`,
+  `POST /prompt/compile`, `POST /escalate`
+- Pipeline paths: happy path 6/6 nodes with `state_ok=true`; hallucination recovers on retry; forced
+  failure escalates with `retries_exhausted`
 
 ## Architecture
-- `knowledge/adapter.py` builds node inputs; retrieval failure only empties context and never discards routing.
-- `knowledge/orchestrator.py` runs pm -> architect -> developer -> qa -> security -> devops with guard retries and escalation.
-- `knowledge/api.py` + `knowledge/dashboard.py` expose the pipeline, metrics, replay and escalation endpoints.
+- `knowledge/adapter.py` builds the 11 documented node-input keys; retrieval failure only empties context.
+- `knowledge/orchestrator.py` runs pm -> architect -> developer -> qa -> security -> devops and emits
+  contract-valid state (`original_prompt`, task `id`, `workspace_dir`) so `state_ok` is true.
+- `knowledge/api.py` + `knowledge/dashboard.py` expose pipeline, metrics, replay and escalation endpoints.
 - Guard/metering/event helpers never raise; failures degrade to safe defaults.
 
 ## Known limitations
 - Spec targets Python 3.11; local development used 3.12.
-- `sentence-transformers` is not installed locally, so routing uses a deterministic keyword heuristic and retrieval returns empty context. Install requirements for the ML path.
-- Phase 1.3 (dedicated `lesson` KB kind) remains unimplemented.
-- In-memory run registry (`knowledge/orchestrator._SESSIONS`) is process-local; durable history lives in `session_events` / `route_outcomes` when Postgres is available.
+- First embedding/rerank use downloads models from Hugging Face; without network it falls back to the
+  keyword heuristic and empty context.
+- In-memory run registry is process-local; durable history lives in `session_events` / `route_outcomes`.
+- `doctor.py` warns when `model.joblib` and router metrics are absent; run
+  `python -m knowledge.router.train` to enable the learned router (the heuristic fallback remains active).
 
 ## Frozen
-`knowledge/contracts.py`, `knowledge/config.py`, `knowledge/db.py` are treated as frozen; `db.py` was changed once to add fail-fast timeouts and an offline circuit breaker.
+`knowledge/contracts.py`, `knowledge/config.py`, `knowledge/db.py` are treated as frozen. `db.py` changed once
+to add fail-fast timeouts and the offline circuit breaker.

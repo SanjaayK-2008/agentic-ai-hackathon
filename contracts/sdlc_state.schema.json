@@ -1,0 +1,236 @@
+{
+  "$defs": {
+    "CodeDelta": {
+      "properties": {
+        "file_path": {
+          "title": "File Path",
+          "type": "string"
+        },
+        "operation": {
+          "$ref": "#/$defs/Operation"
+        },
+        "content": {
+          "default": "",
+          "title": "Content",
+          "type": "string"
+        },
+        "previous_hash": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Previous Hash"
+        },
+        "new_hash": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "New Hash"
+        }
+      },
+      "required": [
+        "file_path",
+        "operation"
+      ],
+      "title": "CodeDelta",
+      "type": "object"
+    },
+    "GraphStatus": {
+      "enum": [
+        "ROUTING",
+        "CODING",
+        "TESTING",
+        "BLOCKED",
+        "DONE"
+      ],
+      "title": "GraphStatus",
+      "type": "string"
+    },
+    "Operation": {
+      "enum": [
+        "CREATE",
+        "MODIFY",
+        "DELETE"
+      ],
+      "title": "Operation",
+      "type": "string"
+    },
+    "Task": {
+      "properties": {
+        "id": {
+          "format": "uuid",
+          "title": "Id",
+          "type": "string"
+        },
+        "title": {
+          "title": "Title",
+          "type": "string"
+        },
+        "description": {
+          "default": "",
+          "title": "Description",
+          "type": "string"
+        },
+        "target_files": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Target Files",
+          "type": "array"
+        },
+        "dependencies": {
+          "items": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "title": "Dependencies",
+          "type": "array"
+        },
+        "status": {
+          "$ref": "#/$defs/TaskStatus",
+          "default": "PENDING"
+        }
+      },
+      "required": [
+        "id",
+        "title"
+      ],
+      "title": "Task",
+      "type": "object"
+    },
+    "TaskStatus": {
+      "enum": [
+        "PENDING",
+        "IN_PROGRESS",
+        "COMPLETED",
+        "FAILED",
+        "BLOCKED"
+      ],
+      "title": "TaskStatus",
+      "type": "string"
+    }
+  },
+  "properties": {
+    "ticket_id": {
+      "title": "Ticket Id",
+      "type": "string"
+    },
+    "session_id": {
+      "format": "uuid",
+      "title": "Session Id",
+      "type": "string"
+    },
+    "original_prompt": {
+      "title": "Original Prompt",
+      "type": "string"
+    },
+    "architecture_spec": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Architecture Spec"
+    },
+    "task_queue": {
+      "items": {
+        "$ref": "#/$defs/Task"
+      },
+      "title": "Task Queue",
+      "type": "array"
+    },
+    "current_task": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Task"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "workspace_dir": {
+      "title": "Workspace Dir",
+      "type": "string"
+    },
+    "sandbox_container_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Sandbox Container Id"
+    },
+    "current_file_modifications": {
+      "items": {
+        "$ref": "#/$defs/CodeDelta"
+      },
+      "title": "Current File Modifications",
+      "type": "array"
+    },
+    "compiler_error_trace": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Compiler Error Trace"
+    },
+    "last_exit_code": {
+      "anyOf": [
+        {
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Last Exit Code"
+    },
+    "retry_count": {
+      "default": 0,
+      "maximum": 3,
+      "minimum": 0,
+      "title": "Retry Count",
+      "type": "integer"
+    },
+    "graph_status": {
+      "$ref": "#/$defs/GraphStatus",
+      "default": "ROUTING"
+    }
+  },
+  "required": [
+    "ticket_id",
+    "session_id",
+    "original_prompt",
+    "workspace_dir"
+  ],
+  "title": "SDLCState",
+  "type": "object",
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

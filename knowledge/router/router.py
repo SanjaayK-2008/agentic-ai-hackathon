@@ -79,17 +79,20 @@ class DifficultyRouter:
             threshold = float(self._bundle.get("threshold", 0.5))
 
             try:
-                emb = embed([task_text])[0]
+                emb = np.asarray(embed([task_text]), dtype=float)
+                if emb.ndim > 1:
+                    emb = emb[0]
+                emb = emb.ravel()
             except Exception as exc:
                 logger.warning("Embedding unavailable (%s); using heuristic fallback", exc)
                 return self._heuristic(task_text, node_clean)
             node_vec = [1.0 if node_clean == n else 0.0 for n in NODE_ORDER]
-            features = np.array([list(emb) + [float(num_files), 1.0 if has_new_api else 0.0] + node_vec])
+            features = np.array([emb.tolist() + [float(num_files), 1.0 if has_new_api else 0.0] + node_vec])
 
             if hasattr(model, "predict_proba"):
-                p_hard = float(model.predict_proba(features)[0, 1])
+                p_hard = float(np.asarray(model.predict_proba(features), dtype=float).ravel()[1])
             else:
-                p_hard = float(model.predict(features)[0])
+                p_hard = float(np.asarray(model.predict(features), dtype=float).ravel()[0])
 
             # Clamp p_hard to [0, 1]
             p_hard = max(0.0, min(1.0, p_hard))

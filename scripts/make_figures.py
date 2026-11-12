@@ -78,8 +78,17 @@ def fig_retrieval_ablation(eval_results: dict, out_dir: Path) -> str | None:
     return str(out)
 
 
-def fig_router_tradeoff(router_eval: dict, out_dir: Path) -> str | None:
+def _router_rows(router_eval: dict) -> list[dict]:
     rows = router_eval.get("all_rows")
+    if isinstance(rows, dict):
+        return [{**rows, "threshold": router_eval.get("threshold", "current")}]
+    if isinstance(rows, list):
+        return [r for r in rows if isinstance(r, dict)]
+    return []
+
+
+def fig_router_tradeoff(router_eval: dict, out_dir: Path) -> str | None:
+    rows = _router_rows(router_eval)
     if not rows:
         log.info("router_tradeoff: missing all_rows in router_eval, skipping")
         return None
@@ -114,7 +123,7 @@ def fig_router_tradeoff(router_eval: dict, out_dir: Path) -> str | None:
 
 
 def fig_cost_comparison(router_eval: dict, out_dir: Path) -> str | None:
-    rows = router_eval.get("all_rows")
+    rows = _router_rows(router_eval)
     if not rows:
         log.info("cost_comparison: missing all_rows in router_eval, skipping")
         return None
@@ -183,21 +192,21 @@ def write_captions(generated: dict[str, str | None], eval_results, router_eval, 
         lines.append(f"## retrieval_ablation.png\nHybrid+rerank retrieval achieves Hit@3={h3} and MRR={mrr} on 20 tasks from the own corpus, outperforming pure vector and hybrid baselines. Source: knowledge/eval/results.json.\n")
 
     if generated.get("router_tradeoff") and router_eval:
-        rows = router_eval.get("all_rows", [])
+        rows = _router_rows(router_eval)
         if rows:
             best = min(rows, key=lambda r: r.get("hard_wrongly_small_pct", 1))
             lines.append(f"## router_tradeoff.png\nAt threshold {best.get('threshold','?')}, the router sends {best.get('pct_routed_small','?')}% of queries to the small model with only {best.get('hard_wrongly_small_pct','?')}% hard tasks misclassified. Source: knowledge/router/eval.json.\n")
 
     if generated.get("cost_comparison") and router_eval:
-        rows = router_eval.get("all_rows", [])
+        rows = _router_rows(router_eval)
         if rows:
             best = min(rows, key=lambda r: r.get("cost_usd", float("inf")))
-            lines.append(f"## cost_comparison.png\nGuarded routing achieves a minimum cost of \${best.get('cost_usd','?'):.4f} USD vs baseline \${best.get('cost_baseline_all_large_usd','?'):.4f} USD at threshold {best.get('threshold','?')}. Source: knowledge/router/eval.json.\n")
+            lines.append(f"## cost_comparison.png\nGuarded routing achieves a minimum cost of ${best.get('cost_usd','?'):.4f} USD vs baseline ${best.get('cost_baseline_all_large_usd','?'):.4f} USD at threshold {best.get('threshold','?')}. Source: knowledge/router/eval.json.\n")
 
     if generated.get("cost_by_node") and demo_output:
         by_node = demo_output.get("by_node", {})
         total = sum(v.get("usd", 0) if isinstance(v, dict) else float(v) for v in by_node.values())
-        lines.append(f"## cost_by_node.png\nEnd-to-end demo cost breakdown by node; total \${total:.4f} USD across {len(by_node)} nodes. Source: knowledge/demo/output.json.\n")
+        lines.append(f"## cost_by_node.png\nEnd-to-end demo cost breakdown by node; total ${total:.4f} USD across {len(by_node)} nodes. Source: knowledge/demo/output.json.\n")
 
     out = out_dir / "captions.md"
     out.write_text("\n".join(lines), encoding="utf-8")

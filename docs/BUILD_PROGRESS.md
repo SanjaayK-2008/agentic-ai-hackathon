@@ -46,8 +46,22 @@
 - [x] 6.7 scripts/smoke.py ingest fixed to use --path ; bootstrap tolerates an unreachable database
 - [ ] USER CHECK 6: python scripts/run_pipeline.py "Add a greeting banner" --workspace .demo_ws
 
+## PHASE 7 Runtime repair and full verification
+- [x] 7.1 knowledge/kb/kinds.py registry (KINDS, LESSON_KIND, KB_WRITE_POLICY, can_write)
+- [x] 7.2 knowledge/kb/reader.py uses knowledge.db.get_conn (removed psycopg2/get_connection bug)
+- [x] 7.3 knowledge/metering/__init__.py and knowledge/demo/__init__.py so every package imports cleanly
+- [x] 7.4 scripts/repair_audit.py --sync + generated docs/REPAIR_REPORT.md + docs/GRAND_SPEC.md working copy
+- [x] 7.5 scripts/smoke.py runs final_check + pytest when Postgres is offline and the full DB path when it is up
+- [x] 7.6 adapter returns status_summary + degraded; docs and contracts list all 11 return keys
+- [x] 7.7 git repository initialized; dependencies installed; pgvector running via Docker Compose
+- [x] 7.8 knowledge/router/router.py tolerates list/array-like model outputs and 1-D embeddings; test_router passes with sentence-transformers installed
+- [x] 7.9 knowledge/orchestrator.py emits contract-valid state (original_prompt, current_task.id, workspace_dir) so every node reports state_ok=true
+- [x] 7.10 scripts/make_figures.py accepts both list and summary-dict forms of knowledge/router/eval.json; figures regenerate cleanly
+- [ ] USER CHECK 7: docker compose -f knowledge/docker-compose.yml up -d pgvector ; python scripts/smoke.py
+
 ## Notes
-- MISSING: knowledge/kb/kinds.py (no kinds registry exists anywhere in repo; lesson kind skipped, config settings still added).
+- 1.3: resolved in phase 7.1. `knowledge/kb/kinds.py` now defines the nine documented kinds and the write
+  policy; `lessons.py` continues to read/write `kind="lesson"`.
 - 1.1: init_db now also applies knowledge/migrations/*.sql and knowledge/kb/migrations/*.sql in name order, so 004 (and previously unused 003) actually run.
 - pydantic>=2 added to knowledge/requirements.txt for knowledge/state.py.
 - kb layer was empty (kb/__init__.py, no kb_items table). Decision: minimal store built in knowledge/kb/store.py + migration 005_kb_items.sql; kb exposes exactly read and write; KBItem gained version.
@@ -64,3 +78,6 @@
 - 6.3: `knowledge/adapter.py` wraps `assemble_context` and `lookup_lessons` separately. A retrieval failure no longer discards the routing decision or compiled prompt.
 - 6.4: API guard endpoint accepts an optional in-memory `index` so the symbol guard is testable without Postgres.
 - 6.6: pyproject exposes `guardrailed-pipeline` and `guardrailed-api` console scripts; `pip install -e .[dev]` is supported.
+- 7.8: `predict_proba`/`predict` output is normalized with `np.asarray` and embeddings are raveled, so mocked lists and real numpy arrays both work; the learned router trains via `python -m knowledge.router.train`.
+- 7.9: the pipeline state now includes `original_prompt`, `current_task.id` and `workspace_dir`; previously every node reported `state_ok=false` because `validate_state` requires those fields.
+- 7.10: `evaluate.py` writes `all_rows` as a single summary dict; `make_figures.py` wraps it into a row for plotting, and the invalid `\$` f-string escapes are removed.

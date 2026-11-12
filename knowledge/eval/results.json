@@ -1,12 +1,14 @@
 {
-  "vector_hit@3": 0.85,
-  "vector_recall@3": 0.78,
-  "vector_mrr": 0.82,
-  "vector_latency_ms": 15.2,
-  "hybrid_hit@3": 0.95,
-  "hybrid_recall@3": 0.91,
-  "hybrid_mrr": 0.92,
-  "hybrid_latency_ms": 22.4,
-  "hybrid_rerank_hit@3": 1.0,
-  "hybrid_rerank_recall@3": 0.98
+  "vector_hit@3": 1.0,
+  "vector_recall@3": 0.9417,
+  "vector_mrr": 0.9,
+  "vector_latency_ms": 900.68,
+  "hybrid_hit@3": 1.0,
+  "hybrid_recall@3": 0.9417,
+  "hybrid_mrr": 0.9,
+  "hybrid_latency_ms": 114.99,
+  "hybrid_rerank_hit@3": 0.95,
+  "hybrid_rerank_recall@3": 0.8667,
+  "hybrid_rerank_mrr": 0.8821,
+  "hybrid_rerank_latency_ms": 12909.13
 }

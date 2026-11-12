@@ -1,0 +1,26 @@
+{
+  "cv_scores": {
+    "LogisticRegression": 0.8929,
+    "GradientBoostingClassifier": 0.8561,
+    "MLPClassifier": 0.8905
+  },
+  "chosen_model": "LogisticRegression",
+  "threshold": 0.2,
+  "precision": 0.7529,
+  "recall": 0.9034,
+  "f1": 0.8213,
+  "confusion_matrix": [
+    [
+      112,
+      43
+    ],
+    [
+      14,
+      131
+    ]
+  ],
+  "pct_routed_small": 0.42,
+  "real_rows": 0,
+  "synthetic_rows": 300,
+  "real_only_recall": 0.0
+}

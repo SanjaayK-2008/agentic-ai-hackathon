@@ -1,0 +1,301 @@
+task_text,node,num_files,has_new_api,label,source
+Design new multi-region event-driven architecture for api-gateway,architect,8,1,hard,synthetic
+Design new multi-region event-driven architecture for payments-engine,architect,10,1,hard,synthetic
+Add an optional field notes to Invoice entity,developer,1,0,easy,synthetic
+Review and update behavior for add an optional field display_order to Session entity,developer,2,0,easy,synthetic
+Resolve distributed deadlock and concurrency race in auth-service,developer,8,0,hard,synthetic
+Update copy text for search button in Toast,developer,1,0,easy,synthetic
+Document requirements for login ticket,pm,1,0,easy,synthetic
+Document requirements for profile ticket,pm,1,0,easy,synthetic
+Implement comprehensive fuzzing and pen-test suite for api-gateway,qa,5,1,hard,synthetic
+Update deployment manifest replica count,devops,2,0,easy,synthetic
+Investigate and handle resolve distributed deadlock and concurrency race in auth-service,developer,4,0,hard,synthetic
+Analyze requirements and patch write basic unit test for upload helper,qa,2,0,easy,synthetic
+Tweak margin styling on PrimaryButton component,developer,2,0,hard,synthetic
+Investigate and handle tweak margin styling on Modal component,developer,1,0,easy,synthetic
+Update copy text for search button in Modal,developer,1,0,hard,synthetic
+Update deployment manifest replica count,devops,2,0,easy,synthetic
+Update deployment manifest replica count,devops,1,0,easy,synthetic
+Coordinate multi-service transaction rollback across payment gateways,architect,12,1,hard,synthetic
+Fix typo in error message for profile,developer,1,0,easy,synthetic
+Analyze requirements and patch update copy text for search button in TextInput,developer,2,0,easy,synthetic
+Implement OAuth2 authentication and token rotation in auth-service,security,7,1,hard,synthetic
+Coordinate multi-service transaction rollback across payment gateways,architect,8,1,hard,synthetic
+Write basic unit test for profile helper,qa,1,0,easy,synthetic
+Investigate and handle tweak padding styling on Toast component,developer,1,0,easy,synthetic
+Coordinate multi-service transaction rollback across payment gateways,architect,10,1,hard,synthetic
+Document requirements for login ticket,pm,1,0,easy,synthetic
+Update deployment manifest replica count,devops,2,0,easy,synthetic
+Implement OAuth2 authentication and token rotation in ledger-core,security,9,1,easy,synthetic
+Process credit card charges with idempotency and retry queue,developer,8,1,hard,synthetic
+Analyze requirements and patch design new multi-region event-driven architecture for payments-engine,architect,12,1,hard,synthetic
+Review and update behavior for tweak margin styling on Toast component,developer,2,0,easy,synthetic
+Implement OAuth2 authentication and token rotation in payments-engine,security,4,1,hard,synthetic
+Rename profile prop in PrimaryButton interface,developer,1,0,easy,synthetic
+Tweak margin styling on Card component,developer,1,0,easy,synthetic
+Coordinate multi-service transaction rollback across payment gateways,architect,13,1,hard,synthetic
+Coordinate multi-service transaction rollback across payment gateways,architect,7,1,hard,synthetic
+Coordinate multi-service transaction rollback across payment gateways,architect,10,1,easy,synthetic
+Rename billing prop in Toast interface,developer,2,0,easy,synthetic
+Implement OAuth2 authentication and token rotation in ledger-core,security,5,1,hard,synthetic
+Execute zero-downtime PostgreSQL schema migration on transactions,devops,4,0,hard,synthetic
+Document requirements for login ticket,pm,1,0,easy,synthetic
+Review and update behavior for update deployment manifest replica count,devops,2,0,easy,synthetic
+Implement comprehensive fuzzing and pen-test suite for api-gateway,qa,10,1,hard,synthetic
+Update copy text for login button in Toast,developer,2,0,easy,synthetic
+Investigate and handle update copy text for checkout button in Navbar,developer,2,0,easy,synthetic
+Add an optional field notes to Invoice entity,developer,2,0,easy,synthetic
+Write basic unit test for checkout helper,qa,1,0,easy,synthetic
+Review and update behavior for remediate critical SQL injection and SSRF vulnerability in auth-service,security,7,0,hard,synthetic
+Implement OAuth2 authentication and token rotation in payments-engine,security,9,1,hard,synthetic
+Document requirements for export ticket,pm,1,0,easy,synthetic
+Update copy text for login button in Navbar,developer,2,0,easy,synthetic
+Implement comprehensive fuzzing and pen-test suite for payments-engine,qa,8,1,hard,synthetic
+Investigate and handle rename checkout prop in Modal interface,developer,1,0,easy,synthetic
+Resolve distributed deadlock and concurrency race in api-gateway,developer,8,0,hard,synthetic
+Execute zero-downtime PostgreSQL schema migration on payments,devops,5,0,hard,synthetic
+Fix typo in error message for upload,developer,1,0,easy,synthetic
+Write basic unit test for profile helper,qa,2,0,easy,synthetic
+Fix typo in error message for checkout,developer,1,0,easy,synthetic
+Design new multi-region event-driven architecture for payments-engine,architect,5,1,hard,synthetic
+Design new multi-region event-driven architecture for auth-service,architect,9,1,hard,synthetic
+Fix typo in error message for search,developer,1,0,easy,synthetic
+Process credit card charges with idempotency and retry queue,developer,5,1,hard,synthetic
+Tweak padding styling on TextInput component,developer,1,0,easy,synthetic
+Investigate and handle remediate critical SQL injection and SSRF vulnerability in payments-engine,security,9,0,hard,synthetic
+Review and update behavior for write basic unit test for upload helper,qa,1,0,easy,synthetic
+Write basic unit test for billing helper,qa,1,0,easy,synthetic
+Review and update behavior for remediate critical SQL injection and SSRF vulnerability in auth-service,security,4,0,hard,synthetic
+Review and update behavior for remediate critical SQL injection and SSRF vulnerability in ledger-core,security,5,0,hard,synthetic
+Implement OAuth2 authentication and token rotation in payments-engine,security,8,1,hard,synthetic
+Analyze requirements and patch update copy text for login button in Navbar,developer,2,0,easy,synthetic
+Coordinate multi-service transaction rollback across payment gateways,architect,8,1,hard,synthetic
+Add an optional field display_order to Payment entity,developer,3,0,easy,synthetic
+Fix typo in error message for profile,developer,1,0,easy,synthetic
+Implement comprehensive fuzzing and pen-test suite for api-gateway,qa,5,1,hard,synthetic
+Update deployment manifest replica count,devops,1,0,easy,synthetic
+Write basic unit test for billing helper,qa,1,0,easy,synthetic
+Document requirements for search ticket,pm,1,0,easy,synthetic
+Write basic unit test for billing helper,qa,1,0,hard,synthetic
+Implement OAuth2 authentication and token rotation in auth-service,security,4,1,hard,synthetic
+Design new multi-region event-driven architecture for api-gateway,architect,12,1,hard,synthetic
+Update copy text for login button in Modal,developer,1,0,easy,synthetic
+Analyze requirements and patch document requirements for login ticket,pm,1,0,easy,synthetic
+Investigate and handle update deployment manifest replica count,devops,2,0,easy,synthetic
+Fix typo in error message for checkout,developer,1,0,hard,synthetic
+Add an optional field display_order to User entity,developer,2,0,hard,synthetic
+Update deployment manifest replica count,devops,1,0,easy,synthetic
+Add an optional field is_archived to Order entity,developer,2,0,easy,synthetic
+Rename upload prop in TextInput interface,developer,1,0,hard,synthetic
+Update deployment manifest replica count,devops,1,0,easy,synthetic
+Coordinate multi-service transaction rollback across payment gateways,architect,8,1,hard,synthetic
+Write basic unit test for billing helper,qa,2,0,easy,synthetic
+Process credit card charges with idempotency and retry queue,developer,8,1,hard,synthetic
+Write basic unit test for search helper,qa,1,0,easy,synthetic
+Add an optional field is_archived to Payment entity,developer,2,0,easy,synthetic
+Add an optional field display_order to Session entity,developer,3,0,easy,synthetic
+Execute zero-downtime PostgreSQL schema migration on audit_logs,devops,6,0,hard,synthetic
+Write basic unit test for login helper,qa,1,0,easy,synthetic
+Tweak color styling on Toast component,developer,2,0,easy,synthetic
+Update deployment manifest replica count,devops,1,0,easy,synthetic
+Update deployment manifest replica count,devops,1,0,easy,synthetic
+Review and update behavior for implement OAuth2 authentication and token rotation in api-gateway,security,9,1,hard,synthetic
+Coordinate multi-service transaction rollback across payment gateways,architect,14,1,hard,synthetic
+Implement comprehensive fuzzing and pen-test suite for auth-service,qa,9,1,hard,synthetic
+Execute zero-downtime PostgreSQL schema migration on payments,devops,6,0,hard,synthetic
+Process credit card charges with idempotency and retry queue,developer,3,1,hard,synthetic
+Update copy text for checkout button in TextInput,developer,2,0,easy,synthetic
+Implement OAuth2 authentication and token rotation in auth-service,security,8,1,hard,synthetic
+Resolve distributed deadlock and concurrency race in ledger-core,developer,5,0,hard,synthetic
+Add an optional field notes to Invoice entity,developer,1,0,easy,synthetic
+Remediate critical SQL injection and SSRF vulnerability in payments-engine,security,6,0,hard,synthetic
+Coordinate multi-service transaction rollback across payment gateways,architect,10,1,hard,synthetic
+Process credit card charges with idempotency and retry queue,developer,4,1,easy,synthetic
+Rename billing prop in Card interface,developer,2,0,easy,synthetic
+Resolve distributed deadlock and concurrency race in payments-engine,developer,6,0,hard,synthetic
+Update copy text for export button in TextInput,developer,1,0,easy,synthetic
+Update deployment manifest replica count,devops,2,0,easy,synthetic
+Implement comprehensive fuzzing and pen-test suite for auth-service,qa,5,1,hard,synthetic
+Analyze requirements and patch add an optional field is_archived to User entity,developer,1,0,easy,synthetic
+Remediate critical SQL injection and SSRF vulnerability in ledger-core,security,7,0,hard,synthetic
+Execute zero-downtime PostgreSQL schema migration on users,devops,7,0,hard,synthetic
+Fix typo in error message for export,developer,1,0,easy,synthetic
+Review and update behavior for tweak border-radius styling on PrimaryButton component,developer,1,0,easy,synthetic
+Coordinate multi-service transaction rollback across payment gateways,architect,7,1,hard,synthetic
+Remediate critical SQL injection and SSRF vulnerability in api-gateway,security,9,0,hard,synthetic
+Document requirements for upload ticket,pm,1,0,hard,synthetic
+Document requirements for upload ticket,pm,1,0,easy,synthetic
+Write basic unit test for login helper,qa,1,0,easy,synthetic
+Coordinate multi-service transaction rollback across payment gateways,architect,12,1,hard,synthetic
+Add an optional field is_archived to Payment entity,developer,2,0,easy,synthetic
+Implement OAuth2 authentication and token rotation in api-gateway,security,7,1,easy,synthetic
+Review and update behavior for design new multi-region event-driven architecture for payments-engine,architect,7,1,hard,synthetic
+Update deployment manifest replica count,devops,2,0,easy,synthetic
+Review and update behavior for resolve distributed deadlock and concurrency race in auth-service,developer,4,0,hard,synthetic
+Process credit card charges with idempotency and retry queue,developer,4,1,hard,synthetic
+Process credit card charges with idempotency and retry queue,developer,8,1,hard,synthetic
+Analyze requirements and patch implement comprehensive fuzzing and pen-test suite for ledger-core,qa,7,1,hard,synthetic
+Design new multi-region event-driven architecture for api-gateway,architect,10,1,hard,synthetic
+Update deployment manifest replica count,devops,1,0,easy,synthetic
+Write basic unit test for billing helper,qa,2,0,easy,synthetic
+Tweak margin styling on Toast component,developer,2,0,easy,synthetic
+Fix typo in error message for billing,developer,1,0,easy,synthetic
+Resolve distributed deadlock and concurrency race in payments-engine,developer,4,0,hard,synthetic
+Rename search prop in Navbar interface,developer,1,0,easy,synthetic
+Remediate critical SQL injection and SSRF vulnerability in api-gateway,security,7,0,hard,synthetic
+Coordinate multi-service transaction rollback across payment gateways,architect,11,1,hard,synthetic
+Add an optional field is_archived to Invoice entity,developer,3,0,easy,synthetic
+Analyze requirements and patch resolve distributed deadlock and concurrency race in ledger-core,developer,6,0,hard,synthetic
+Tweak border-radius styling on Card component,developer,1,0,easy,synthetic
+Process credit card charges with idempotency and retry queue,developer,4,1,hard,synthetic
+Coordinate multi-service transaction rollback across payment gateways,architect,7,1,hard,synthetic
+Add an optional field nickname to Payment entity,developer,2,0,easy,synthetic
+Rename upload prop in Card interface,developer,1,0,easy,synthetic
+Design new multi-region event-driven architecture for ledger-core,architect,9,1,hard,synthetic
+Write basic unit test for profile helper,qa,1,0,easy,synthetic
+Implement OAuth2 authentication and token rotation in api-gateway,security,6,1,hard,synthetic
+Resolve distributed deadlock and concurrency race in auth-service,developer,5,0,hard,synthetic
+Review and update behavior for implement OAuth2 authentication and token rotation in auth-service,security,6,1,hard,synthetic
+Process credit card charges with idempotency and retry queue,developer,4,1,hard,synthetic
+Document requirements for profile ticket,pm,1,0,hard,synthetic
+Update deployment manifest replica count,devops,2,0,easy,synthetic
+Design new multi-region event-driven architecture for api-gateway,architect,9,1,easy,synthetic
+Remediate critical SQL injection and SSRF vulnerability in ledger-core,security,5,0,hard,synthetic
+Design new multi-region event-driven architecture for payments-engine,architect,6,1,hard,synthetic
+Rename upload prop in PrimaryButton interface,developer,2,0,easy,synthetic
+Tweak color styling on Navbar component,developer,2,0,easy,synthetic
+Rename export prop in Card interface,developer,1,0,easy,synthetic
+Write basic unit test for login helper,qa,2,0,hard,synthetic
+Update deployment manifest replica count,devops,1,0,easy,synthetic
+Update deployment manifest replica count,devops,2,0,easy,synthetic
+Add an optional field created_by to Session entity,developer,2,0,easy,synthetic
+Fix typo in error message for login,developer,1,0,easy,synthetic
+Execute zero-downtime PostgreSQL schema migration on users,devops,3,0,hard,synthetic
+Update copy text for checkout button in PrimaryButton,developer,1,0,easy,synthetic
+Investigate and handle implement OAuth2 authentication and token rotation in payments-engine,security,9,1,hard,synthetic
+Resolve distributed deadlock and concurrency race in payments-engine,developer,5,0,hard,synthetic
+Review and update behavior for update deployment manifest replica count,devops,2,0,easy,synthetic
+Add an optional field created_by to User entity,developer,3,0,easy,synthetic
+Write basic unit test for checkout helper,qa,1,0,easy,synthetic
+Update deployment manifest replica count,devops,2,0,easy,synthetic
+Coordinate multi-service transaction rollback across payment gateways,architect,9,1,hard,synthetic
+Add an optional field notes to Invoice entity,developer,2,0,easy,synthetic
+Analyze requirements and patch resolve distributed deadlock and concurrency race in payments-engine,developer,4,0,hard,synthetic
+Tweak border-radius styling on PrimaryButton component,developer,1,0,easy,synthetic
+Execute zero-downtime PostgreSQL schema migration on audit_logs,devops,5,0,hard,synthetic
+Remediate critical SQL injection and SSRF vulnerability in api-gateway,security,9,0,hard,synthetic
+Update deployment manifest replica count,devops,2,0,easy,synthetic
+Add an optional field nickname to Session entity,developer,1,0,hard,synthetic
+Investigate and handle update deployment manifest replica count,devops,1,0,easy,synthetic
+Write basic unit test for search helper,qa,2,0,easy,synthetic
+Rename profile prop in Card interface,developer,2,0,easy,synthetic
+Document requirements for search ticket,pm,1,0,hard,synthetic
+Rename billing prop in Modal interface,developer,2,0,hard,synthetic
+Update copy text for billing button in Toast,developer,1,0,easy,synthetic
+Execute zero-downtime PostgreSQL schema migration on audit_logs,devops,6,0,hard,synthetic
+Fix typo in error message for search,developer,1,0,easy,synthetic
+Add an optional field notes to Session entity,developer,3,0,easy,synthetic
+Design new multi-region event-driven architecture for api-gateway,architect,10,1,hard,synthetic
+Analyze requirements and patch fix typo in error message for billing,developer,1,0,easy,synthetic
+Analyze requirements and patch process credit card charges with idempotency and retry queue,developer,6,1,hard,synthetic
+Investigate and handle tweak margin styling on Modal component,developer,1,0,easy,synthetic
+Write basic unit test for checkout helper,qa,2,0,easy,synthetic
+Design new multi-region event-driven architecture for payments-engine,architect,12,1,hard,synthetic
+Document requirements for profile ticket,pm,1,0,easy,synthetic
+Fix typo in error message for upload,developer,1,0,easy,synthetic
+Review and update behavior for implement OAuth2 authentication and token rotation in ledger-core,security,4,1,hard,synthetic
+Analyze requirements and patch execute zero-downtime PostgreSQL schema migration on transactions,devops,7,0,hard,synthetic
+Investigate and handle remediate critical SQL injection and SSRF vulnerability in api-gateway,security,8,0,hard,synthetic
+Update deployment manifest replica count,devops,2,0,easy,synthetic
+Remediate critical SQL injection and SSRF vulnerability in ledger-core,security,10,0,hard,synthetic
+Document requirements for profile ticket,pm,1,0,hard,synthetic
+Write basic unit test for export helper,qa,2,0,easy,synthetic
+Implement OAuth2 authentication and token rotation in auth-service,security,9,1,hard,synthetic
+Update copy text for upload button in Modal,developer,1,0,easy,synthetic
+Analyze requirements and patch rename search prop in Card interface,developer,2,0,easy,synthetic
+Design new multi-region event-driven architecture for ledger-core,architect,10,1,hard,synthetic
+Investigate and handle update copy text for billing button in TextInput,developer,2,0,easy,synthetic
+Review and update behavior for update copy text for search button in PrimaryButton,developer,2,0,easy,synthetic
+Implement OAuth2 authentication and token rotation in api-gateway,security,6,1,hard,synthetic
+Resolve distributed deadlock and concurrency race in ledger-core,developer,7,0,hard,synthetic
+Implement comprehensive fuzzing and pen-test suite for ledger-core,qa,10,1,hard,synthetic
+Remediate critical SQL injection and SSRF vulnerability in payments-engine,security,7,0,hard,synthetic
+Fix typo in error message for checkout,developer,1,0,easy,synthetic
+Write basic unit test for export helper,qa,2,0,easy,synthetic
+Update copy text for login button in TextInput,developer,2,0,hard,synthetic
+Fix typo in error message for checkout,developer,1,0,easy,synthetic
+Rename billing prop in Navbar interface,developer,2,0,easy,synthetic
+Process credit card charges with idempotency and retry queue,developer,6,1,hard,synthetic
+Process credit card charges with idempotency and retry queue,developer,5,1,hard,synthetic
+Add an optional field is_archived to User entity,developer,3,0,easy,synthetic
+Investigate and handle execute zero-downtime PostgreSQL schema migration on users,devops,4,0,hard,synthetic
+Tweak padding styling on TextInput component,developer,1,0,easy,synthetic
+Tweak border-radius styling on TextInput component,developer,2,0,hard,synthetic
+Resolve distributed deadlock and concurrency race in api-gateway,developer,5,0,easy,synthetic
+Resolve distributed deadlock and concurrency race in api-gateway,developer,6,0,hard,synthetic
+Remediate critical SQL injection and SSRF vulnerability in api-gateway,security,10,0,hard,synthetic
+Investigate and handle execute zero-downtime PostgreSQL schema migration on audit_logs,devops,3,0,hard,synthetic
+Update copy text for export button in PrimaryButton,developer,2,0,easy,synthetic
+Add an optional field is_archived to User entity,developer,2,0,easy,synthetic
+Add an optional field is_archived to Payment entity,developer,1,0,easy,synthetic
+Investigate and handle implement comprehensive fuzzing and pen-test suite for api-gateway,qa,11,1,hard,synthetic
+Implement comprehensive fuzzing and pen-test suite for auth-service,qa,11,1,hard,synthetic
+Rename export prop in Card interface,developer,2,0,easy,synthetic
+Document requirements for billing ticket,pm,1,0,hard,synthetic
+Design new multi-region event-driven architecture for auth-service,architect,11,1,hard,synthetic
+Review and update behavior for implement comprehensive fuzzing and pen-test suite for api-gateway,qa,9,1,hard,synthetic
+Fix typo in error message for profile,developer,1,0,easy,synthetic
+Write basic unit test for export helper,qa,1,0,easy,synthetic
+Document requirements for upload ticket,pm,1,0,easy,synthetic
+Rename profile prop in Toast interface,developer,2,0,easy,synthetic
+Write basic unit test for profile helper,qa,1,0,easy,synthetic
+Implement comprehensive fuzzing and pen-test suite for api-gateway,qa,7,1,hard,synthetic
+Investigate and handle process credit card charges with idempotency and retry queue,developer,8,1,hard,synthetic
+Remediate critical SQL injection and SSRF vulnerability in payments-engine,security,9,0,hard,synthetic
+Update deployment manifest replica count,devops,2,0,easy,synthetic
+Write basic unit test for upload helper,qa,2,0,easy,synthetic
+Review and update behavior for design new multi-region event-driven architecture for payments-engine,architect,12,1,hard,synthetic
+Implement comprehensive fuzzing and pen-test suite for api-gateway,qa,6,1,hard,synthetic
+Tweak border-radius styling on Card component,developer,2,0,easy,synthetic
+Analyze requirements and patch remediate critical SQL injection and SSRF vulnerability in ledger-core,security,7,0,hard,synthetic
+Resolve distributed deadlock and concurrency race in payments-engine,developer,4,0,hard,synthetic
+Tweak color styling on PrimaryButton component,developer,1,0,easy,synthetic
+Review and update behavior for update copy text for profile button in TextInput,developer,2,0,hard,synthetic
+Review and update behavior for resolve distributed deadlock and concurrency race in ledger-core,developer,4,0,hard,synthetic
+Process credit card charges with idempotency and retry queue,developer,4,1,hard,synthetic
+Fix typo in error message for upload,developer,1,0,easy,synthetic
+Add an optional field display_order to User entity,developer,3,0,easy,synthetic
+Update deployment manifest replica count,devops,2,0,easy,synthetic
+Tweak color styling on Toast component,developer,2,0,easy,synthetic
+Execute zero-downtime PostgreSQL schema migration on audit_logs,devops,6,0,hard,synthetic
+Update deployment manifest replica count,devops,2,0,easy,synthetic
+Implement OAuth2 authentication and token rotation in api-gateway,security,5,1,hard,synthetic
+Update deployment manifest replica count,devops,2,0,easy,synthetic
+Document requirements for checkout ticket,pm,1,0,easy,synthetic
+Process credit card charges with idempotency and retry queue,developer,5,1,easy,synthetic
+Resolve distributed deadlock and concurrency race in auth-service,developer,5,0,hard,synthetic
+Execute zero-downtime PostgreSQL schema migration on audit_logs,devops,5,0,hard,synthetic
+Remediate critical SQL injection and SSRF vulnerability in auth-service,security,10,0,hard,synthetic
+Document requirements for search ticket,pm,1,0,easy,synthetic
+Implement OAuth2 authentication and token rotation in api-gateway,security,7,1,hard,synthetic
+Execute zero-downtime PostgreSQL schema migration on audit_logs,devops,3,0,hard,synthetic
+Coordinate multi-service transaction rollback across payment gateways,architect,6,1,hard,synthetic
+Review and update behavior for implement OAuth2 authentication and token rotation in api-gateway,security,9,1,hard,synthetic
+Implement OAuth2 authentication and token rotation in api-gateway,security,7,1,easy,synthetic
+Process credit card charges with idempotency and retry queue,developer,3,1,hard,synthetic
+Rename search prop in TextInput interface,developer,2,0,hard,synthetic
+Update deployment manifest replica count,devops,2,0,hard,synthetic
+Resolve distributed deadlock and concurrency race in auth-service,developer,8,0,hard,synthetic
+Write basic unit test for upload helper,qa,1,0,easy,synthetic
+Analyze requirements and patch resolve distributed deadlock and concurrency race in api-gateway,developer,8,0,hard,synthetic
+Update copy text for upload button in Modal,developer,2,0,easy,synthetic
+Document requirements for login ticket,pm,1,0,easy,synthetic
+Rename checkout prop in PrimaryButton interface,developer,2,0,hard,synthetic
+Update deployment manifest replica count,devops,1,0,easy,synthetic
+Design new multi-region event-driven architecture for auth-service,architect,11,1,easy,synthetic
+Review and update behavior for execute zero-downtime PostgreSQL schema migration on transactions,devops,7,0,hard,synthetic
+Execute zero-downtime PostgreSQL schema migration on users,devops,6,0,hard,synthetic
+Design new multi-region event-driven architecture for auth-service,architect,10,1,easy,synthetic
+Document requirements for login ticket,pm,1,0,easy,synthetic
+Write basic unit test for profile helper,qa,1,0,easy,synthetic
+Update copy text for billing button in TextInput,developer,1,0,easy,synthetic

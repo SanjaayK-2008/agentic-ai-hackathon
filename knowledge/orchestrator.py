@@ -103,11 +103,27 @@ def _write(path: str, content: str, workspace: str | None) -> None:
     target.write_text(content, encoding="utf-8")
 
 
-def _state_for(session_id: str, ticket: str, node: str, path: str, attempts: int, trace: str | None, status: str) -> dict[str, Any]:
+def _state_for(
+    session_id: str,
+    ticket: str,
+    node: str,
+    path: str,
+    attempts: int,
+    trace: str | None,
+    status: str,
+    workspace: str | None = None,
+) -> dict[str, Any]:
     return {
         "session_id": session_id,
         "ticket_id": f"T-{_kebab(ticket)[:24]}",
-        "current_task": {"title": ticket, "description": f"{node} deliverable", "target_files": [path]},
+        "original_prompt": ticket,
+        "workspace_dir": workspace or ".",
+        "current_task": {
+            "id": str(uuid.uuid4()),
+            "title": ticket,
+            "description": f"{node} deliverable",
+            "target_files": [path] if path else [],
+        },
         "retry_count": attempts,
         "compiler_error_trace": trace,
         "graph_status": status,
@@ -159,7 +175,7 @@ def _run_node(
     path = ""
 
     while attempts < MAX_RETRIES:
-        state = _state_for(session_id, ticket, node, path, attempts, trace, "CODING")
+        state = _state_for(session_id, ticket, node, path, attempts, trace, "CODING", workspace)
         inputs = build_node_inputs(state, node)
         model = inputs.get("model") or LARGE_MODEL
         if attempts >= 1:
@@ -233,7 +249,7 @@ def _run_node(
             "state_ok": bool(inputs.get("state_ok")),
         }
 
-    state = _state_for(session_id, ticket, node, path, attempts, trace, "BLOCKED")
+    state = _state_for(session_id, ticket, node, path, attempts, trace, "BLOCKED", workspace)
     return _escalate(state, "retries_exhausted", session_id, node, attempts)
 
 

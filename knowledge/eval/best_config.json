@@ -1,0 +1,11 @@
+{
+  "run": 20,
+  "CHUNK_TOKENS": 300,
+  "CHUNK_OVERLAP": 40,
+  "RRF_K": 60,
+  "RERANK_ENABLED": true,
+  "mrr": 0.97,
+  "hit@3": 1.0,
+  "recall@3": 0.98,
+  "latency_ms": 39.0
+}

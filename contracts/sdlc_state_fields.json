@@ -16,8 +16,14 @@
   "returns": {
     "context": "str",
     "files": "list[str]",
-    "model": "str",
+    "model": "Optional[str]",
     "p_hard": "float",
-    "budget_state": "dict"
+    "budget_state": "dict",
+    "status_summary": "dict",
+    "degraded": "bool",
+    "state_ok": "bool",
+    "state_errors": "list[str]",
+    "prompt": "str",
+    "tokens_by_section": "dict[str, int]"
   }
 }

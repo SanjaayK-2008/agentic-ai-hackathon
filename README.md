@@ -21,8 +21,6 @@ PostgreSQL + pgvector is optional. When the database is unreachable, connections
 python -m venv .venv
 .venv\Scripts\activate
 pip install -r knowledge/requirements.txt
-# lighter install without embeddings:
-# pip install psycopg[binary] "pydantic>=2" fastapi uvicorn pytest httpx
 ```
 
 Run the dashboard and API:
@@ -38,7 +36,7 @@ Run one ticket through the pipeline:
 python scripts/run_pipeline.py "Add a greeting banner to the settings page" --workspace .demo_ws
 ```
 
-Expected: status `done`, `pm` / `architect` / `security` on the large model, `developer` / `qa` / `devops` on the small model, non-zero savings.
+Expected: status `done`, `pm` and `architect` always on the large model, the other nodes routed by difficulty (`security` escalates to large when its difficulty score exceeds 0.3), and non-zero savings.
 
 Exercise the guardrails:
 
@@ -53,13 +51,16 @@ python scripts/run_pipeline.py "Add a greeting banner" --failure
 ## Quick start (with Postgres)
 
 ```powershell
-docker compose -f knowledge/docker-compose.yml up -d
+docker compose -f knowledge/docker-compose.yml up -d pgvector
 python scripts/init_db.py
 python -m knowledge.ingest --path knowledge/corpus --reset --index
+python -m knowledge.router.train           # learned router -> router/model.joblib + metrics.json
 python -m knowledge.api
 ```
 
-Copy `.env.example` to `.env` (or set the variables in your shell). All settings flow through `knowledge/config.py`.
+The first ingest downloads the local embedding model (`BAAI/bge-small-en-v1.5`). Copy `.env.example` to
+`.env` (or set the variables in your shell). All settings flow through `knowledge/config.py`.
+If Postgres is not running, `scripts/smoke.py` skips the DB steps and still runs `final_check.py` and pytest.
 
 ## API
 
@@ -88,12 +89,20 @@ Interactive docs: `http://127.0.0.1:8000/docs`.
 
 ```powershell
 .venv\Scripts\python -m pytest            # offline suite
+.venv\Scripts\python scripts\smoke.py     # DB if reachable, otherwise offline checks + pytest
 .venv\Scripts\python scripts\final_check.py
 .venv\Scripts\python scripts\doctor.py --offline
+.venv\Scripts\python scripts\repair_audit.py --sync
 .venv\Scripts\python knowledge\demo\run_demo.py --scenario all
+.venv\Scripts\python -m knowledge.kb audit
+.venv\Scripts\python -m knowledge.eval.eval_retrieval
+.venv\Scripts\python -m knowledge.router.evaluate
+.venv\Scripts\python scripts\make_figures.py
 ```
 
-`scripts/smoke.py` initializes the DB, ingests the corpus and runs the test suite (requires Postgres). `scripts/bootstrap.ps1` sets up the venv and runs the offline checks.
+`scripts/smoke.py` initializes the DB, ingests the corpus and runs the test suite when Postgres is up; it
+skips those two steps with a clear message when the DB is unreachable. `scripts/bootstrap.ps1` sets up the venv
+and runs the offline checks.
 
 ## Layout
 
@@ -108,7 +117,7 @@ knowledge/
   router/             difficulty router, guarded route, outcomes, retrain
   metering/           pricing, budget, tracker, scorecard
   escalation.py, events.py, replay.py, lessons.py, state.py, kb/
-scripts/              pipeline CLI, DB init, doctor, final checks, demo
+scripts/              pipeline CLI, DB init, smoke, repair audit, doctor, final checks, demo
 tests/                offline tests with mocked DB/embeddings/LLM
 docs/                 API contract, blueprint mapping, innovation notes
 ```
@@ -124,5 +133,7 @@ docs/                 API contract, blueprint mapping, innovation notes
 ## Known limitations
 
 - Local Python is 3.12; the spec targets 3.11. Both work, but CI should pin 3.11.
-- `sentence-transformers` is optional locally; routing falls back to a deterministic keyword heuristic and retrieval returns empty context instead of failing the node.
-- Phase 1.3 (a dedicated `lesson` KB kind) remains unimplemented; lessons are stored through the existing memory path.
+- `sentence-transformers` is installed by `knowledge/requirements.txt`; the first embedding download needs
+  network access. Without it, routing uses a deterministic keyword heuristic and retrieval returns empty
+  context instead of failing the node.
+- Postgres/pgvector is optional. Start it with Docker for ingestion, events, outcomes and audit records.

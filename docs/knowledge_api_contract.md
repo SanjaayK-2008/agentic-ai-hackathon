@@ -1,66 +1,74 @@
 # Knowledge & Router API Contract
 
-### 1. `POST /context`
-Request:
-```json
-{"task": "Add confirmation modal for refund", "kinds": ["component"], "mode": "hybrid_rerank"}
-```
-Response:
-```json
-{"context": "--- MANDATORY REPOSITORY DESIGN CONTRACTS ---\n// Source: ui/Modal.tsx\n...", "files": ["ui/Modal.tsx"], "token_estimate": 140, "latency_ms": 18.5}
-```
+All routes are served by `knowledge/api.py`. JSON in, JSON out unless noted. Validation errors return
+HTTP 422 with `{"detail": [...]}`; an unknown pipeline run returns HTTP 404.
 
-### 2. `POST /route`
-Request:
-```json
-{"session_id": "sess-101", "task": "Process stripe charge", "node": "developer", "num_files": 2, "has_new_api": true}
-```
-Response:
-```json
-{"model": "claude-3-5-sonnet-20241022", "p_hard": 0.88, "reason": "high difficulty score", "node": "developer", "budget_state": {"spent_usd": 1.25, "limit_usd": 10.0, "remaining_usd": 8.75, "state": "ok"}}
-```
+### `GET /`
+Response: the single-page dashboard HTML (`text/html`), no JSON keys.
 
-### 3. `POST /usage`
-Request:
-```json
-{"session_id": "sess-101", "ticket_id": "T-42", "node": "developer", "model": "claude-3-haiku-20240307", "input_tokens": 800, "output_tokens": 250, "latency_ms": 320.0, "retry_count": 0, "p_hard": 0.15}
-```
-Response:
-```json
-{"status": "recorded"}
-```
+### `GET /health`
+Response keys: `status`.
 
-### 4. `GET /metrics/cost?session_id=sess-101`
-Response:
-```json
-{"total_usd": 0.5125, "baseline_all_large_usd": 6.15, "saved_usd": 5.6375, "saved_pct": 91.67, "pricing_verified": true, "budget": {"spent_usd": 0.5125, "limit_usd": 10.0, "state": "ok"}, "by_node": [{"node": "developer", "model": "claude-3-haiku-20240307", "calls": 2, "tokens_in": 1600, "tokens_out": 500, "usd": 0.5125, "avg_p_hard": 0.15}]}
-```
+### `POST /context`
+Request keys: `task` (required, 1-2000 chars), `kinds` (optional list), `mode` (optional, default `hybrid_rerank`).
+Response keys: `context`, `files`, `token_estimate`, `latency_ms`.
 
-### 5. `GET /metrics/stream?session_id=sess-101`
-Response (SSE stream):
-```
-: heartbeat
+### `POST /prompt/compile`
+Request keys: `state` (SDLC state dict), `node` (default `developer`).
+Response keys: `text`, `sections`, `tokens_by_section`, `dropped`, `prefix_hash`.
 
-data: {"total_usd": 0.5125, "baseline_all_large_usd": 6.15, "saved_usd": 5.6375, "saved_pct": 91.67, "pricing_verified": true, ...}
-```
+### `POST /route`
+Request keys: `session_id`, `task`, `node`, `num_files`, `has_new_api`.
+Response keys: `model`, `p_hard`, `reason`, `node`, `budget_state`.
+`budget_state` keys: `spent_usd`, `limit_usd`, `remaining_usd`, `state`.
 
-### 6. `GET /health`
-Response:
-```json
-{"status": "ok"}
-```
+### `POST /guard/symbols`
+Request keys: `code`, `language`, `path`, `session_id`, `node`, `index` (optional in-memory symbol map).
+Response keys: `ok`, `unknown` (`symbol`, `line`, `suggestion`), `arity_mismatches` (`symbol`, `line`,
+`expected`, `got`), `checked`, `detail`.
 
-### 7. `GET /metrics/scorecard?session_id=sess-101`
-Response:
-```json
-{
-  "session_id": "sess-101",
-  "grade": "A",
-  "score": 88.4,
-  "cost": {"total_usd": 0.5125, "baseline_all_large_usd": 6.15, "saved_usd": 5.6375, "saved_pct": 91.67, "budget_state": "ok", "remaining_usd": 9.4875},
-  "routing": {"decisions": 12, "pass_rate": 0.83, "small_share": 0.75, "escalated": 1, "pass_rate_small": 0.78, "pass_rate_large": 1.0, "hard_share": 0.25, "escalations": 1},
-  "guards": {"events": 20, "blocked": 2, "block_rate": 0.1},
-  "alerts": []
-}
-```
-`grade` is derived from `score` deterministically: A >= 85, B >= 70, C >= 55, otherwise D.
+### `POST /escalate`
+Request keys: `state`, `reason`, `session_id`, `send`.
+Response keys: `packet_id`, `saved`, `notified`, `slack_payload`.
+
+### `GET /escalations?session_id=...`
+Response keys: `escalations` (list of escalation packets).
+
+### `POST /usage`
+Request keys: `session_id`, `ticket_id`, `node`, `model`, `input_tokens`, `output_tokens`, `latency_ms`,
+`retry_count`, `p_hard`.
+Response keys: `status` (`"recorded"`).
+
+### `GET /metrics/cost?session_id=...`
+Response keys: `total_usd`, `baseline_all_large_usd`, `saved_usd`, `saved_pct`, `pricing_verified`,
+`budget` (`spent_usd`, `limit_usd`, `state`), `by_node`.
+
+### `GET /metrics/scorecard?session_id=...`
+Response keys: `session_id`, `grade`, `score`, `cost`, `routing`, `guards`, `alerts`.
+`cost` keys: `total_usd`, `baseline_all_large_usd`, `saved_usd`, `saved_pct`, `budget_state`, `remaining_usd`.
+`routing` keys: `decisions`, `pass_rate`, `small_share`, `escalated`, `pass_rate_small`, `pass_rate_large`,
+`hard_share`, `escalations`.
+`guards` keys: `events`, `blocked`, `block_rate`.
+`grade` is deterministic: A >= 85, B >= 70, C >= 55, otherwise D.
+
+### `GET /metrics/stream?session_id=...`
+Server-sent events. Each `data:` frame has the same keys as `GET /metrics/cost`.
+
+### `POST /pipeline/run`
+Request keys: `ticket` (required, 1-2000 chars), `session_id`, `workspace`, `inject_hallucination`,
+`inject_failure`.
+Response keys: `session_id`, `ticket`, `status`, `nodes`, `model_calls`, `tokens`, `cost`, `escalation`,
+`started_at`, `finished_at` (plus `error` only when status is `error`).
+`status` is `done`, `escalated`, `error` or `running`. `nodes` is a list of node results with `node`,
+`status`, `model`, `p_hard`, `reason`, `file`, `attempts`, `guard_ok`, `tokens_in`, `tokens_out`,
+`cost_usd`, `baseline_usd`, `state_ok`; escalated nodes carry an `escalation` object instead.
+
+### `GET /pipeline/runs?limit=...`
+Response keys: `runs` (in-memory run reports, newest first).
+
+### `GET /pipeline/{session_id}`
+Response: one run report with the same keys as `POST /pipeline/run`.
+
+### `GET /sessions/{session_id}/replay?limit=...`
+Response keys: `session_id`, `events` (`seq`, `type`, `payload`, `ts`), `decisions`, `summary`.
+`summary` keys: `event_count`, `event_types`, `decision_count`, `final_states`, `last_event`.

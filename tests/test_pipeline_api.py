@@ -2,14 +2,19 @@ import pytest
 from fastapi.testclient import TestClient
 
 from knowledge.api import app
+from knowledge.contracts import ContextResult
 from knowledge.orchestrator import NODE_FLOW, get_run, run_pipeline
 
 EASY_TICKET = "Add a greeting banner to the settings page"
 
 
 @pytest.fixture(autouse=True)
-def _quiet_db(monkeypatch):
-    # DB writes are already fail-safe, but keep tests fast and quiet.
+def _offline_context(monkeypatch):
+    # Keep the suite offline: never load the real embedder/reranker.
+    monkeypatch.setattr(
+        "knowledge.adapter.assemble_context",
+        lambda *args, **kwargs: ContextResult(context="", files=[]),
+    )
     monkeypatch.setenv("EVENTS_ENABLED", "false")
 
 

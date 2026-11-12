@@ -38,6 +38,8 @@ def build_node_inputs(state: Dict[str, Any], node: str) -> Dict[str, Any]:
         "model": LARGE_MODEL,
         "p_hard": 1.0,
         "budget_state": {"spent_usd": 0.0, "limit_usd": 10.0, "remaining_usd": 10.0, "state": "ok"},
+        "status_summary": {"state": "unavailable", "errors": ["state unavailable"], "retry_count": 0},
+        "degraded": True,
         "state_ok": False,
         "state_errors": ["state unavailable"],
         "prompt": "",
@@ -57,6 +59,12 @@ def build_node_inputs(state: Dict[str, Any], node: str) -> Dict[str, Any]:
             result = copy.deepcopy(safe_default)
             result["state_ok"] = check.ok
             result["state_errors"] = check.errors
+            result["status_summary"] = {
+                "state": "invalid",
+                "errors": check.errors,
+                "retry_count": 0,
+            }
+            result["degraded"] = not check.ok
             result["budget_state"] = {
                 "spent_usd": b_status.spent_usd,
                 "limit_usd": b_status.limit_usd,
@@ -78,11 +86,13 @@ def build_node_inputs(state: Dict[str, Any], node: str) -> Dict[str, Any]:
                 query_text = f"{query_text}\nError Trace:\n{pruned_err}"
 
         # Retrieve context (degrade to empty context, keep routing/prompt alive)
+        degraded = False
         try:
             c_res = assemble_context(query_text)
         except Exception as exc:
             logger.warning("context retrieval failed (%s); continuing without context", exc)
             c_res = SimpleNamespace(context="", files=[])
+            degraded = True
 
         # Route difficulty
         num_files = len(target_files) if target_files else 1
@@ -95,7 +105,16 @@ def build_node_inputs(state: Dict[str, Any], node: str) -> Dict[str, Any]:
         except Exception as exc:
             logger.warning("lesson lookup failed (%s); continuing without lessons", exc)
             lesson_rows = []
+            degraded = True
         compiled = compile_prompt(view, node, lessons=lesson_rows)
+        degraded = degraded or not check.ok
+        status_summary = {
+            "state": "degraded" if degraded else "ok",
+            "errors": check.errors,
+            "retry_count": retry_count,
+            "context_chars": len(c_res.context),
+            "files": len(c_res.files),
+        }
         escalation_hint = (
             "retries_exhausted" if retry_count > 3 or view.graph_status == "BLOCKED" else None
         )
@@ -124,6 +143,8 @@ def build_node_inputs(state: Dict[str, Any], node: str) -> Dict[str, Any]:
                 "remaining_usd": b_status.remaining_usd,
                 "state": b_status.state,
             },
+            "status_summary": status_summary,
+            "degraded": degraded,
             "state_ok": check.ok,
             "state_errors": check.errors,
             "prompt": compiled.text,
