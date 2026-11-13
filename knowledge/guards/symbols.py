@@ -1,7 +1,6 @@
 """Symbol index and hallucinated-reference guard."""
 from __future__ import annotations
 
-import ast
 import difflib
 import json
 import logging
@@ -12,18 +11,12 @@ from typing import Any, Iterable
 
 from pydantic import BaseModel, Field
 
+from knowledge.context.extract import args_at as _args_at
+from knowledge.context.extract import extract_file_symbols, iter_code_files, workspace_symbols
 from knowledge.events import log_event
 
 logger = logging.getLogger(__name__)
 
-_TS_EXT = {".ts", ".tsx", ".js", ".jsx"}
-_OPENAPI_NAMES = {"openapi.yaml", "openapi.yml"}
-_METHODS = {"get", "put", "post", "delete", "options", "head", "patch", "trace"}
-
-_TS_SYMBOL = re.compile(
-    r"^\s*export\s+(?:default\s+)?(?:async\s+)?(?P<kind>function|const|class|interface|type)\s+"
-    r"(?P<name>[A-Za-z_$][\w$]*)"
-)
 _IMPORT_FROM = re.compile(r"""from\s+['"]([^'"]+)['"]""")
 _NAMED_IMPORT = re.compile(r"\{([^}]*)\}")
 _NS_IMPORT = re.compile(r"\*\s+as\s+([A-Za-z_$][\w$]*)")
@@ -64,134 +57,8 @@ def _norm(path: str | Path) -> str:
     return os.path.normpath(str(path))
 
 
-def _count_args(inner: str) -> int:
-    inner = inner.strip()
-    if not inner:
-        return 0
-    depth = 0
-    count = 1
-    for char in inner:
-        if char in "([{<":
-            depth += 1
-        elif char in ")]}>":
-            depth -= 1
-        elif char == "," and depth == 0:
-            count += 1
-    return count
-
-
-def _args_at(text: str, open_index: int) -> int | None:
-    depth = 0
-    for index in range(open_index, len(text)):
-        char = text[index]
-        if char == "(":
-            depth += 1
-        elif char == ")":
-            depth -= 1
-            if depth == 0:
-                return _count_args(text[open_index + 1:index])
-    return None
-
-
-def _ts_symbols(text: str) -> list[dict[str, Any]]:
-    symbols = []
-    lines = text.splitlines()
-    for index, line in enumerate(lines):
-        match = _TS_SYMBOL.match(line)
-        if not match:
-            continue
-        kind, name = match.group("kind"), match.group("name")
-        arity = None
-        remainder = line[match.end():]
-        if kind == "function" and "(" in remainder:
-            arity = _args_at(remainder, remainder.index("("))
-        elif kind == "const":
-            arrow = re.search(r"=\s*(?:async\s*)?\(", remainder)
-            if arrow:
-                arity = _args_at(remainder, arrow.end() - 1)
-        signature = line.strip()[:300]
-        if kind in ("function", "const") and "(" in signature:
-            signature = signature.split("{")[0].strip()
-        symbols.append(
-            {"name": name, "kind": kind, "signature": signature, "arity": arity, "language": "ts"}
-        )
-    return symbols
-
-
-def _py_symbols(text: str) -> list[dict[str, Any]]:
-    tree = ast.parse(text)
-    symbols = []
-    for node in tree.body:
-        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
-            args = [arg.arg for arg in node.args.posonlyargs + node.args.args]
-            if args and args[0] in ("self", "cls"):
-                args = args[1:]
-            symbols.append(
-                {
-                    "name": node.name,
-                    "kind": "function",
-                    "signature": f"def {node.name}({', '.join(args)})",
-                    "arity": len(args),
-                    "language": "py",
-                }
-            )
-        elif isinstance(node, ast.ClassDef):
-            symbols.append(
-                {
-                    "name": node.name,
-                    "kind": "class",
-                    "signature": f"class {node.name}",
-                    "arity": None,
-                    "language": "py",
-                }
-            )
-    return symbols
-
-
-def _openapi_symbols(text: str) -> list[dict[str, Any]]:
-    symbols = []
-    current_path = None
-    path_indent = 0
-    for line in text.splitlines():
-        path_match = re.match(r"^(\s*)(/[^\s:]+):\s*$", line)
-        if path_match:
-            current_path = path_match.group(2)
-            path_indent = len(path_match.group(1))
-            continue
-        method_match = re.match(r"^(\s+)([a-z]+):\s*$", line)
-        if current_path and method_match and method_match.group(2) in _METHODS:
-            if len(method_match.group(1)) > path_indent:
-                name = f"{method_match.group(2).upper()} {current_path}"
-                symbols.append(
-                    {"name": name, "kind": "endpoint", "signature": name, "arity": None, "language": "yaml"}
-                )
-    return symbols
-
-
-def _parse_file(path: Path, text: str) -> list[dict[str, Any]]:
-    if path.name.lower() in _OPENAPI_NAMES:
-        return _openapi_symbols(text)
-    suffix = path.suffix.lower()
-    if suffix == ".py":
-        return _py_symbols(text)
-    if suffix in _TS_EXT:
-        return _ts_symbols(text)
-    return []
-
-
 def _collect_files(paths: Iterable[str | Path]) -> tuple[list[Path], list[Path]]:
-    files: list[Path] = []
-    roots: list[Path] = []
-    for raw in paths:
-        path = Path(raw)
-        roots.append(path)
-        if path.is_dir():
-            for child in sorted(path.rglob("*")):
-                if child.is_file() and (child.suffix.lower() in _TS_EXT or child.suffix.lower() == ".py" or child.name.lower() in _OPENAPI_NAMES):
-                    files.append(child)
-        elif path.is_file():
-            files.append(path)
-    return files, roots
+    return iter_code_files(paths)
 
 
 def _under(source_path: str, root: Path) -> bool:
@@ -207,7 +74,7 @@ def index_symbols(paths: Iterable[str | Path]) -> int:
         parsed: dict[str, list[dict[str, Any]]] = {}
         for path in files:
             try:
-                parsed[_norm(path)] = _parse_file(path, path.read_text(encoding="utf-8"))
+                parsed[_norm(path)] = extract_file_symbols(path)
             except Exception as exc:
                 logger.warning("index_symbols skipped %s: %s", path, exc)
 
@@ -369,13 +236,20 @@ def check_symbols(
     session_id: str | None = None,
     node: str | None = None,
     index: dict[str, int | None] | None = None,
+    workspace: str | None = None,
 ) -> GuardReport:
     """Report invented imports and wrong arity; never raises.
 
-    An explicit index can be supplied for offline or in-memory runs.
+    The live workspace is authoritative when ``workspace`` is supplied; the
+    stored ``kb_symbols`` map is only a fallback. An explicit ``index`` short-
+    circuits both for offline or in-memory runs.
     """
     try:
-        table = dict(index) if index is not None else _fetch_symbols()
+        if index is not None:
+            table = dict(index)
+        else:
+            live = workspace_symbols(workspace) if workspace else {}
+            table = live if live else _fetch_symbols()
         report = _analyze(code or "", (language or "").lower(), table)
     except Exception as exc:
         logger.warning("symbol guard unavailable: %s", exc)

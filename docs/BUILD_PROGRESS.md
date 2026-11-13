@@ -59,6 +59,17 @@
 - [x] 7.10 scripts/make_figures.py accepts both list and summary-dict forms of knowledge/router/eval.json; figures regenerate cleanly
 - [ ] USER CHECK 7: docker compose -f knowledge/docker-compose.yml up -d pgvector ; python scripts/smoke.py
 
+## PHASE 8 Deterministic context layer (reconciliation)
+- [x] 8.1 `knowledge/context/normalize.py` accepts camel/snake, flat/nested error_context, current_modifications and string tasks
+- [x] 8.2 `knowledge/context/tokens.py` count_tokens is chars/3.8 with a 28000 ceiling and per-section caps
+- [x] 8.3 `knowledge/context/extract.py` shared symbol extractor used by the guard and the assembler
+- [x] 8.4 `knowledge/context/assembler.py` fetch_architectural_context emits `<codebase_context>` XML plus a PROJECT KNOWLEDGE block
+- [x] 8.5 `knowledge/context/__init__.py` exports the public surface; `tests/test_context.py` enforces the import boundary
+- [x] 8.6 `knowledge/kb/__init__.py` read gains optional state= and task=; `__all__` stays ["read", "write"]
+- [x] 8.7 `knowledge/guards/symbols.py` checks the live workspace first and falls back to kb_symbols
+- [x] 8.8 `knowledge/adapter.py` merges code context with optional project knowledge via `knowledge/config.py` CONTEXT_USE_KB
+- [x] 8.9 `.env.example` documents CONTEXT_USE_KB; docs/integration_contract.md and README describe the layer
+
 ## Notes
 - 1.3: resolved in phase 7.1. `knowledge/kb/kinds.py` now defines the nine documented kinds and the write
   policy; `lessons.py` continues to read/write `kind="lesson"`.
@@ -81,3 +92,6 @@
 - 7.8: `predict_proba`/`predict` output is normalized with `np.asarray` and embeddings are raveled, so mocked lists and real numpy arrays both work; the learned router trains via `python -m knowledge.router.train`.
 - 7.9: the pipeline state now includes `original_prompt`, `current_task.id` and `workspace_dir`; previously every node reported `state_ok=false` because `validate_state` requires those fields.
 - 7.10: `evaluate.py` writes `all_rows` as a single summary dict; `make_figures.py` wraps it into a row for plotting, and the invalid `\$` f-string escapes are removed.
+- 8.x: context token hierarchy is files 6000, modifications 1800, symbols 1500, errors 1500, project knowledge 1800; the sum (12600) stays under the 28000 ceiling. Truncation drops whole files/symbols first and is deterministic.
+- 8.x: `fetch_architectural_context` returns empty when no workspace file is readable, so the adapter keeps the legacy knowledge block alone. Old contract markers therefore survive only in `retrieve.assemble_context`.
+- 8.x: guard live-workspace scanning is bounded to 200 files and skips `.git`, `.venv`, `node_modules`, caches and build output.

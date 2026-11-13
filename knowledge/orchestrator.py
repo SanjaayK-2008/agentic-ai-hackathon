@@ -192,7 +192,7 @@ def _run_node(
         path, content = _deliverable(node, ticket, hallucinate)
         guard_ok = True
         if node in CODE_NODES:
-            report = check_symbols(content, "ts", path, session_id, node, index=index)
+            report = check_symbols(content, "ts", path, session_id, node, index=index, workspace=workspace)
             guard_ok = report.ok
             if not report.ok:
                 first = report.unknown[0] if report.unknown else None

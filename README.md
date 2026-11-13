@@ -109,6 +109,7 @@ and runs the offline checks.
 ```
 knowledge/
   adapter.py          node inputs: state -> context, routing, prompt, lessons
+  context/            deterministic <codebase_context> assembly; no DB/kb/events/LLM imports
   orchestrator.py     deterministic six-node pipeline
   api.py, dashboard.py
   prompt_compiler.py  fixed-section prompts, token estimates, prefix hash
@@ -126,6 +127,8 @@ docs/                 API contract, blueprint mapping, innovation notes
 
 - `knowledge/contracts.py` is the only shared type module; changes are deliberate.
 - `knowledge/config.py` is the only settings module; no scattered `os.getenv`.
+- Code context is assembled deterministically from disk; `knowledge/context/**` imports no DB, kb, events,
+  HTTP or LLM module, so the pipeline works with Postgres down.
 - Parameterized SQL only; logging via `logging`, never `print`.
 - Guard/metering/logging helpers never raise; they degrade to safe defaults.
 - Secrets are redacted before anything is traced or escalated.

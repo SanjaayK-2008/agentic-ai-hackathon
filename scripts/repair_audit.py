@@ -94,7 +94,7 @@ def defines(text: str, name: str) -> bool:
     patterns = [
         rf"^\s*(?:async\s+)?def\s+{escaped}\b",
         rf"^\s*class\s+{escaped}\b",
-        rf"^\s*{escaped}\s*=",
+        rf"^\s*{escaped}\s*(?::[^=\n]+)?=",
         rf"^\s*from\s+\S+\s+import\s+.*\b{escaped}\b",
         rf"[\"']{escaped}[\"']",
     ]

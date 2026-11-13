@@ -4,7 +4,8 @@ import re
 from types import SimpleNamespace
 from typing import Any, Dict
 
-from knowledge.config import LARGE_MODEL
+from knowledge.config import LARGE_MODEL, CONTEXT_USE_KB
+from knowledge.context import PROJECT_KNOWLEDGE_MARKER, fetch_architectural_context
 from knowledge.events import log_event
 from knowledge.lessons import lookup_lessons
 from knowledge.metering.budget import check_budget
@@ -85,14 +86,25 @@ def build_node_inputs(state: Dict[str, Any], node: str) -> Dict[str, Any]:
             if pruned_err:
                 query_text = f"{query_text}\nError Trace:\n{pruned_err}"
 
-        # Retrieve context (degrade to empty context, keep routing/prompt alive)
+        # Code context is assembled deterministically from the live workspace.
+        code_ctx = fetch_architectural_context(state, query_text)
         degraded = False
-        try:
-            c_res = assemble_context(query_text)
-        except Exception as exc:
-            logger.warning("context retrieval failed (%s); continuing without context", exc)
-            c_res = SimpleNamespace(context="", files=[])
-            degraded = True
+        c_res = SimpleNamespace(context="", files=[])
+
+        # Project knowledge (PRD, UI, style, status) optionally comes from pgvector.
+        if CONTEXT_USE_KB:
+            try:
+                c_res = assemble_context(query_text)
+            except Exception as exc:
+                logger.warning("project knowledge unavailable (%s); continuing with code context only", exc)
+                degraded = True
+
+        code_text = getattr(code_ctx, "text", "") or ""
+        if code_text and c_res.context:
+            context_text = f"{code_text}\n\n{PROJECT_KNOWLEDGE_MARKER}\n{c_res.context}"
+        else:
+            context_text = code_text or c_res.context
+        context_files = list(c_res.files) if c_res.files else list(getattr(code_ctx, "files", []))
 
         # Route difficulty
         num_files = len(target_files) if target_files else 1
@@ -112,8 +124,8 @@ def build_node_inputs(state: Dict[str, Any], node: str) -> Dict[str, Any]:
             "state": "degraded" if degraded else "ok",
             "errors": check.errors,
             "retry_count": retry_count,
-            "context_chars": len(c_res.context),
-            "files": len(c_res.files),
+            "context_chars": len(context_text),
+            "files": len(context_files),
         }
         escalation_hint = (
             "retries_exhausted" if retry_count > 3 or view.graph_status == "BLOCKED" else None
@@ -125,16 +137,17 @@ def build_node_inputs(state: Dict[str, Any], node: str) -> Dict[str, Any]:
                 "node": node,
                 "model": r_decision.model,
                 "p_hard": round(float(r_decision.p_hard), 4),
-                "files": c_res.files[:10],
+                "files": context_files[:10],
                 "prompt_tokens": sum(compiled.tokens_by_section.values()),
                 "lessons": len(lesson_rows),
                 "escalation_hint": escalation_hint,
+                "code_context_tokens": getattr(code_ctx, "tokens", 0),
             },
         )
 
         return {
-            "context": c_res.context,
-            "files": c_res.files,
+            "context": context_text,
+            "files": context_files,
             "model": r_decision.model,
             "p_hard": r_decision.p_hard,
             "budget_state": {

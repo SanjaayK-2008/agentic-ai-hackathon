@@ -10,8 +10,8 @@
 ## `build_node_inputs` return keys
 | Key | Type | Meaning |
 |---|---|---|
-| `context` | `str` | Retrieved repository contracts; empty when retrieval fails or is offline |
-| `files` | `list[str]` | Source files used for the context |
+| `context` | `str` | Deterministic `<codebase_context>` XML from the live workspace, followed by a `--- PROJECT KNOWLEDGE ---` block when `CONTEXT_USE_KB` is on; empty when there is nothing concrete to assemble |
+| `files` | `list[str]` | Source files used for the context (knowledge files first, then code files) |
 | `model` | `Optional[str]` | Routed model id; `None` means escalate to a human |
 | `p_hard` | `float` | Difficulty probability in `[0, 1]` |
 | `budget_state` | `dict` | `spent_usd`, `limit_usd`, `remaining_usd`, `state` (`ok`/`warn`/`exceeded`) |
@@ -25,6 +25,16 @@
 The adapter also returns `lessons` and `escalation_hint` for the orchestrator; they are implementation
 detail and are not part of this shared contract. `build_node_inputs` never raises: boundary failures return
 safe defaults with `model` set to the large model, `degraded=True`, and empty context/prompt.
+
+## Deterministic context layer
+- `knowledge.context.fetch_architectural_context(state, task)` assembles code context from disk only. The
+  package imports no database, knowledge-base, event, HTTP or LLM module (enforced by `tests/test_context.py`).
+- One normalizer accepts camelCase and snake_case, flat and nested `error_context`, `current_modifications`
+  and `current_file_modifications`, and a string or object task.
+- `knowledge.context.tokens.count_tokens` is the single estimator (`chars / 3.8`, ceiling 28000).
+- `knowledge.guards.symbols.check_symbols(..., workspace=...)` reads the live workspace first and falls back
+  to `kb_symbols`; both use the shared extractor in `knowledge.context.extract`.
+- `knowledge.kb.read(state=..., task=...)` derives a query when none is supplied; `kb.__all__` is unchanged.
 
 ## Field Ownership & Write Permissions
 | Field | Owner | Write Permission |

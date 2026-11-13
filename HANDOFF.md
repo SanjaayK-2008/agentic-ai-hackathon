@@ -3,7 +3,7 @@
 ## Status
 All knowledge-layer phases and the runnable orchestrator/API are implemented. There are no LLM calls in new
 code; the orchestrator simulates proposals deterministically. The repository is initialized with git, and
-`docs/REPAIR_REPORT.md` reports 35/35 items DONE with 0 unresolved cross-file imports.
+`docs/REPAIR_REPORT.md` reports 47/47 items DONE with 0 unresolved cross-file imports.
 
 ## Run it
 ```powershell
@@ -22,12 +22,12 @@ Postgres is optional for the offline paths. `knowledge/db.py` uses a 2s connect 
 circuit breaker, and DB-backed helpers return safe defaults.
 
 ## Verified
-- `python -m pytest` -> 137 passed (with and without the DB)
+- `python -m pytest` -> 149 passed (with and without the DB)
 - `python scripts/final_check.py` -> 10/10 offline checks
 - `python scripts/smoke.py` -> PASSED offline; full init/ingest path when pgvector is up
 - `python scripts/doctor.py --strict` -> 17 checks, 0 failed, 0 warnings with pgvector up
 - `python knowledge/demo/run_demo.py --scenario all` -> 4 scenarios
-- `python scripts/repair_audit.py --sync` -> 35/35 DONE, 172 imports resolved, 0 unresolved
+- `python scripts/repair_audit.py --sync` -> 47/47 DONE, 203 imports resolved, 0 unresolved
 - `python -m knowledge.kb audit` -> AUDIT OK
 - `python scripts/make_figures.py` -> 3 figures + captions in `docs/figures/`
 - Live API smoke on port 8000: `GET /health`, dashboard `/`, `POST /context`, `POST /route`,
@@ -37,7 +37,9 @@ circuit breaker, and DB-backed helpers return safe defaults.
   failure escalates with `retries_exhausted`
 
 ## Architecture
-- `knowledge/adapter.py` builds the 11 documented node-input keys; retrieval failure only empties context.
+- `knowledge/context/` assembles `<codebase_context>` XML from disk with no DB/kb/events/HTTP/LLM imports
+  (enforced by `tests/test_context.py`); project knowledge is appended only when `CONTEXT_USE_KB` is on.
+- `knowledge/adapter.py` builds the 11 documented node-input keys; knowledge failure degrades only that block.
 - `knowledge/orchestrator.py` runs pm -> architect -> developer -> qa -> security -> devops and emits
   contract-valid state (`original_prompt`, task `id`, `workspace_dir`) so `state_ok` is true.
 - `knowledge/api.py` + `knowledge/dashboard.py` expose pipeline, metrics, replay and escalation endpoints.
