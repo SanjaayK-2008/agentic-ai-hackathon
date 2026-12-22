@@ -1,0 +1,7 @@
+# Optional accelerators only; the deterministic context layer works without them.
+pathspec
+tiktoken
+tree-sitter
+tree-sitter-python
+tree-sitter-typescript
+tree-sitter-javascript

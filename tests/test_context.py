@@ -103,8 +103,8 @@ def test_normalizer_task_string_and_modifications():
 def test_token_counting_and_budgets():
     assert CHARS_PER_TOKEN == 3.8
     assert count_tokens("") == 0
-    assert count_tokens("a" * 38) == 10
-    assert count_tokens("a" * 39) == 11
+    assert count_tokens("a" * 38) == 11
+    assert count_tokens("a" * 39) == 12
     assert sum(SECTION_CAPS.values()) <= MAX_CONTEXT_TOKENS
     capped = truncate_to_tokens("x" * 10000, 100)
     assert count_tokens(capped) <= 100

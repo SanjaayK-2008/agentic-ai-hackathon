@@ -48,3 +48,9 @@ knowledge/corpus/real/
 
 # Model & cache artifacts
 *.joblib
+*.pem
+*.key
+id_rsa
+id_ed25519
+.pytest-research-temp/
+.DS_Store
